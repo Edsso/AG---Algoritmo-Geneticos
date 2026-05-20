@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Guia de estudos avançado sobre Algoritmos Genéticos. Conceitos, codificações, seleção por roleta/torneio, crossover, mutação e simulação.">
+    <title>Algoritmos Genéticos | Guia de Estudos Completo</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- CSS Estilos -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+
+    <!-- Barra de Navegação Fixa (Excelente para Celulares) -->
+    <nav class="sticky-nav">
+        <div class="nav-container">
+            <a href="#introduction" class="nav-link">Início</a>
+            <a href="#representation" class="nav-link">Codificações</a>
+            <a href="#terminology" class="nav-link">Termos</a>
+            <a href="#operators" class="nav-link">Operadores</a>
+            <a href="#simulator-section" class="nav-link">Simulação</a>
+        </div>
+    </nav>
+
+    <header class="main-header" id="top">
+        <div class="container">
+            <span class="badge">Material de Apoio e Estudo Completo</span>
+            <h1 id="main-title">Algoritmos Genéticos</h1>
+            <p class="subtitle">Guia teórico prático sobre busca, otimização e evolução artificial.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- SEÇÃO 1: Introdução -->
+        <section id="introduction" class="content-section">
+            <h2 class="section-title">O que são?</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-icon">🧬</div>
+                    <h3>Evolução de Soluções</h3>
+                    <p>São métodos de busca e otimização inspirados na evolução biológica. A ideia é evoluir uma população inicial de indivíduos (soluções) ao longo de gerações, filtrando os mais aptos.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🔍</div>
+                    <h3>Busca vs. Otimização</h3>
+                    <div class="comparison-bullets">
+                        <p><strong>Busca:</strong> Achar caminhos ou combinações viáveis (ex: sair de um labirinto). <em>"Onde está a solução?"</em></p>
+                        <p><strong>Otimização:</strong> Encontrar a <em>melhor</em> solução de todas (ex: menor custo, maior lucro). <em>"Qual a melhor?"</em></p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🎯</div>
+                    <h3>Força Bruta vs. AG</h3>
+                    <p>Enquanto a Força Bruta testa todas as combinações exaustivamente, os Algoritmos Genéticos direcionam a busca com base em probabilidades e na aptidão histórica de soluções passadas.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: Representação e Codificação (Novo Conteúdo) -->
+        <section id="representation" class="content-section">
+            <h2 class="section-title">Representação dos Cromossomos</h2>
+            <p class="section-description">A representação define como a solução de um problema é codificada. Se o cromossomo não puder expressar a solução, o algoritmo jamais a encontrará. Deve seguir dois princípios fundamentais:</p>
+            
+            <div class="principles-box">
+                <div class="principle-item">
+                    <strong>Suficiência:</strong> Toda solução possível deve ser representável por algum cromossomo.
+                </div>
+                <div class="principle-item">
+                    <strong>Fechamento:</strong> Os operadores (cruzamento/mutação) devem gerar apenas cromossomos válidos.
+                </div>
+            </div>
+
+            <div class="accordion-container">
+                <h3>Tipos de Codificação (Toque para Expandir)</h3>
+
+                <!-- Codificação Binária -->
+                <details class="details-card" open>
+                    <summary class="details-summary">
+                        <span class="summary-title">💾 Codificação Binária</span>
+                        <span class="summary-subtitle">Ideal para problemas de sim/não ou presença/ausência</span>
+                    </summary>
+                    <div class="details-content">
+                        <p>Cada gene é representado por um bit (0 ou 1). Muito simples de implementar, mas exige decodificação para representar números reais e gera cromossomos muito longos para alta precisão.</p>
+                        
+                        <div class="example-box">
+                            <strong>Exemplo Clássico (Problema da Mochila):</strong>
+                            <p>Limite de peso com 5 itens disponíveis: (1: Mapa, 2: Bússola, 3: Água, 4: Sanduíche, 5: Lanterna). Cromossomo de 5 bits:</p>
+                            <ul>
+                                <li><code class="code-highlight">10100</code> &rarr; Leva apenas o Mapa e a Água (Itens 1 e 3)</li>
+                                <li><code class="code-highlight">00011</code> &rarr; Leva apenas o Sanduíche e a Lanterna (Itens 4 e 5)</li>
+                                <li><code class="code-highlight">11111</code> &rarr; Leva todos os itens</li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Codificação Inteira -->
+                <details class="details-card">
+                    <summary class="details-summary">
+                        <span class="summary-title">🔢 Codificação Inteira</span>
+                        <span class="summary-subtitle">Excelente para valores categóricos ou sequências</span>
+                    </summary>
+                    <div class="details-content">
+                        <p>Cada gene é representado por um número inteiro. Excelente para problemas categóricos, mas a mutação deve ser controlada para manter os números dentro do intervalo permitido. <em>Existe semântica na posição dos genes!</em></p>
+                        
+                        <div class="example-box">
+                            <strong>Exemplo (Design de Robôs da Amazon):</strong>
+                            <p>Queremos otimizar a montagem de um robô AGV escolhendo entre componentes:</p>
+                            <ul>
+                                <li><strong>Locomoção (Gene 1):</strong> 1 = Diferencial | 2 = Mecanum | 3 = Ackermann</li>
+                                <li><strong>Sensores (Gene 2):</strong> 1 = Ultrassom | 2 = Câmeras Estéreo | 3 = Radar</li>
+                                <li><strong>Processador (Gene 3):</strong> 1 = Microcontrolador | 2 = Computador de placa única | 3 = Acelerador de IA</li>
+                                <li><strong>Energia (Gene 4):</strong> 1 = Li-Ion 12V | 2 = LiFePO4 24V | 3 = Bateria Chumbo 48V</li>
+                            </ul>
+                            <div class="indiv-examples">
+                                <p><code class="code-highlight">[2, 1, 2, 1]</code> &rarr; Robô com Rodas Mecanum, ultrassom, computador simples e bateria Li-Ion. Muito ágil para corredores apertados, mas autonomia curta (2h).</p>
+                                <p><code class="code-highlight">[1, 3, 3, 2]</code> &rarr; Robô com tração diferencial, radar, acelerador de IA e bateria LiFePO4. Robô avançado, navega no escuro, desvia de pessoas por IA a bordo e dura um turno inteiro.</p>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Codificação Real -->
+                <details class="details-card">
+                    <summary class="details-summary">
+                        <span class="summary-title">📈 Codificação Real (Ponto Flutuante)</span>
+                        <span class="summary-subtitle">Perfeito para otimização contínua de precisão</span>
+                    </summary>
+                    <div class="details-content">
+                        <p>Os genes são uma lista de números reais. Oferece alta precisão matemática, contudo, cruzamento e mutação devem respeitar limites estritos para evitar valores impossíveis.</p>
+                        
+                        <div class="example-box">
+                            <strong>Exemplo (Sintonia PID de Drone):</strong>
+                            <p>Ajustar os três parâmetros contínuos de um drone para pairar no ar com segurança:</p>
+                            <ul>
+                                <li>Ganho Proporcional (P) &rarr; Faixa [0.0, 10.0]</li>
+                                <li>Ganho Integral (I) &rarr; Faixa [0.0, 1.0]</li>
+                                <li>Ganho Derivativo (D) &rarr; Faixa [0.0, 5.0]</li>
+                            </ul>
+                            <p>Exemplo de cromossomo (vetor de 3 reais): <code class="code-highlight">[1.254, 0.003, 4.591]</code></p>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: Terminologia -->
+        <section id="terminology" class="content-section">
+            <h2 class="section-title">Dicionário de Terminologia</h2>
+            <p class="section-description">A correspondência conceitual direta entre o mundo da biologia e o dos algoritmos:</p>
+            
+            <div class="table-container">
+                <table class="term-table">
+                    <thead>
+                        <tr>
+                            <th>Biologia / Genética</th>
+                            <th>No Algoritmo Genético</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="bio-tag">Gene</span></td>
+                            <td>Elemento que representa uma característica da solução (ex: um bit, um número).</td>
+                        </tr>
+                        <tr>
+                            <td><span class="bio-tag">Locus</span></td>
+                            <td>Posição específica que o gene ocupa na estrutura da solução.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="bio-tag">Cromossomo</span></td>
+                            <td>A codificação completa de uma solução candidata (indivíduo).</td>
+                        </tr>
+                        <tr>
+                            <td><span class="bio-tag">Crossover</span></td>
+                            <td>Operação de recombinação que mistura partes dos cromossomos de dois pais.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="bio-tag">Mutação</span></td>
+                            <td>Modificação aleatória em um ou mais genes de um cromossomo.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="bio-tag">Fitness</span></td>
+                            <td>Métrica de qualidade/aptidão que avalia o desempenho de uma solução.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="bio-tag">Seleção</span></td>
+                            <td>Mecanismo que escolhe os indivíduos mais aptos para gerarem filhos.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: Operadores Genéticos (Expandido) -->
+        <section id="operators" class="content-section">
+            <h2 class="section-title">Operadores em Detalhe</h2>
+            <p class="section-description">O motor de busca do AG opera em um ciclo contínuo através de três operadores principais:</p>
+
+            <div class="operators-detailed">
+                <!-- SELEÇÃO -->
+                <div class="operator-block">
+                    <h3 class="pillar-header selection-header">1. Operadores de Seleção</h3>
+                    <p class="op-intro">Define quais indivíduos da população geram descendentes, favorecendo sempre os mais aptos.</p>
+                    
+                    <div class="grid-2">
+                        <div class="sub-card">
+                            <h4>🎯 Seleção por Roleta (Proporcional)</h4>
+                            <p>Cada indivíduo recebe uma fatia da roleta proporcional ao seu fitness. Indivíduos fracos ainda têm chance de vencer, mantendo a diversidade, mas é sensível à escala.</p>
+                            
+                            <div class="mini-example">
+                                <strong>Cálculo Prático da Roleta (Exemplo):</strong>
+                                <p>População de 4 robôs:</p>
+                                <ul>
+                                    <li>Robô A (Fitness 10) &rarr; <span class="badge-inline">10% de chance</span> (Intervalo [0, 10[)</li>
+                                    <li>Robô B (Fitness 20) &rarr; <span class="badge-inline">20% de chance</span> (Intervalo [10, 30[)</li>
+                                    <li>Robô C (Fitness 60) &rarr; <span class="badge-inline-best">60% de chance</span> (Intervalo [30, 90[)</li>
+                                    <li>Robô D (Fitness 10) &rarr; <span class="badge-inline">10% de chance</span> (Intervalo [90, 100[)</li>
+                                </ul>
+                                <p><em>Sorteio:</em> O algoritmo gira a roleta escolhendo um valor de 0 a 100. Se cair 85, escolhe o Robô C. Se cair 5, escolhe o Robô A.</p>
+                            </div>
+                        </div>
+
+                        <div class="sub-card">
+                            <h4>⚔️ Seleção por Torneio</h4>
+                            <p>Cria-se pequenos "combates" locais. O algoritmo escolhe aleatoriamente <strong>k</strong> indivíduos (tamanho do torneio) da população e o de maior fitness vence, ganhando o direito de se reproduzir.</p>
+                            <ul>
+                                <li><strong>Torneio Binário (k = 2)</strong>: É a configuração mais utilizada mundialmente por fornecer um equilíbrio suave de pressão seletiva.</li>
+                                <li>Os perdedores retornam à população e podem lutar em novos torneios.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Modelo Geracional -->
+                    <div class="model-box">
+                        <h4>💾 O Modelo Geracional e a Memória RAM</h4>
+                        <p>Por que não mantemos todos os pais e filhos vivos indefinidamente? A população acumularia infinitamente, estourando a memória RAM. Para evitar isso, usamos a <strong>Substituição Geracional Completa</strong>: a geração de pais é totalmente avaliada e descartada de uma vez assim que seus filhos (em quantidade igual) são criados para preencher as vagas.</p>
+                    </div>
+                </div>
+
+                <!-- CROSSOVER -->
+                <div class="operator-block">
+                    <h3 class="pillar-header crossover-header">2. Operadores de Cruzamento (Crossover)</h3>
+                    <p class="op-intro">Combina as informações genéticas de dois pais para gerar filhos, explorando novas regiões do espaço de soluções.</p>
+                    
+                    <div class="crossover-methods-grid">
+                        <div class="cross-method-card">
+                            <h5>📍 Um Ponto</h5>
+                            <p>Seleciona um ponto de corte único. O filho herda o início do Pai 1 e o final do Pai 2.</p>
+                            <span class="mono-visual">
+                                Pai 1: 1001|1101<br>
+                                Pai 2: 0101|0011<br>
+                                &rarr; Filho 1: 1001|0011
+                            </span>
+                        </div>
+                        <div class="cross-method-card">
+                            <h5>📍📍 Dois Pontos</h5>
+                            <p>Dois pontos de corte dividem o gene em 3. Apenas o segmento central (do meio) é trocado entre os pais.</p>
+                            <span class="mono-visual">
+                                Pai 1: 10|0111|01<br>
+                                Pai 2: 01|0100|11<br>
+                                &rarr; Filho 1: 10|0100|01
+                            </span>
+                        </div>
+                        <div class="cross-method-card">
+                            <h5>🏁 Uniforme</h5>
+                            <p>Máscara aleatória de bits. Se o bit da máscara for 1, herda do Pai 1 (cinza); se for 0, herda do Pai 2 (vermelho).</p>
+                            <span class="mono-visual">
+                                Pai 1:   1 0 0 0 0 0<br>
+                                Pai 2:   0 1 1 1 1 0<br>
+                                Máscara: 0 1 1 0 0 1<br>
+                                &rarr; Filho:  0 0 0 1 1 0
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MUTACAO -->
+                <div class="operator-block">
+                    <h3 class="pillar-header mutation-header">3. Operadores de Mutação</h3>
+                    <p class="op-intro">Introduz novos materiais genéticos aleatórios. A taxa de mutação deve ser mantida baixa <strong>(0.1% a 5%)</strong>, caso contrário o algoritmo perde a direção e vira uma busca aleatória pura.</p>
+                    
+                    <div class="grid-2">
+                        <div class="sub-card">
+                            <h4>🔀 Mutação Binária</h4>
+                            <p>Testa-se uma probabilidade para cada bit (gene). Se ativada, inverte o bit (de 0 para 1, ou de 1 para 0).</p>
+                        </div>
+                        <div class="sub-card">
+                            <h4>🔢 Mutação Inteira</h4>
+                            <p>Se o gene for sorteado para mutar, seu valor é apagado e um novo inteiro válido do seu domínio (categoria) é sorteado.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5: Exemplo Prático Interativo -->
+        <section id="simulator-section" class="content-section">
+            <h2 class="section-title">Simulação Passo a Passo</h2>
+            <p class="section-description">Acompanhe as fases da evolução para encontrar o valor de <strong>x</strong> que maximize <strong>f(x) = x²</strong> para <strong>x ∈ [0,31]</strong> com parada em <strong>fitness ≥ 900</strong>.</p>
+            
+            <div class="simulator-box">
+                <!-- Painel esquerdo: Controle e status -->
+                <div class="simulator-controls">
+                    <div>
+                        <h3>Etapas do AG</h3>
+                        <p class="controls-intro">Navegue pelas fases clicando ou arrastando os botões no celular:</p>
+                    </div>
+                    <div class="btn-group">
+                        <button id="btn-step-1" class="sim-btn active" onclick="goToStep(1)">
+                            <span class="btn-step-no">Passo 1</span> População Inicial
+                        </button>
+                        <button id="btn-step-2" class="sim-btn" onclick="goToStep(2)">
+                            <span class="btn-step-no">Passo 2</span> Crossover (Corte)
+                        </button>
+                        <button id="btn-step-3" class="sim-btn" onclick="goToStep(3)">
+                            <span class="btn-step-no">Passo 3</span> Mutação (Filhos)
+                        </button>
+                        <button id="btn-step-4" class="sim-btn" onclick="goToStep(4)">
+                            <span class="btn-step-no">Passo 4</span> Nova Geração
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Painel direito: Exibição visual dinâmica -->
+                <div class="simulator-display">
+                    <!-- PASSO 1: População Inicial -->
+                    <div id="step-content-1" class="step-content active">
+                        <h4>População Inicial Aleatória (4 Indivíduos)</h4>
+                        <p class="step-explanation">Cada indivíduo é gerado aleatoriamente como 5 bits. O fitness é calculado elevando o valor binário (x) ao quadrado ($f(x) = x²$).</p>
+                        
+                        <div class="individuals-list">
+                            <div class="indiv-item">
+                                <span class="indiv-name">Indivíduo 1</span>
+                                <span class="indiv-binary">00101</span>
+                                <span class="indiv-value">x = 5</span>
+                                <span class="indiv-fitness">Fitness: 25</span>
+                            </div>
+                            <div class="indiv-item">
+                                <span class="indiv-name">Indivíduo 2</span>
+                                <span class="indiv-binary">01011</span>
+                                <span class="indiv-value">x = 11</span>
+                                <span class="indiv-fitness">Fitness: 121</span>
+                            </div>
+                            <div class="indiv-item highlight-border">
+                                <span class="indiv-name">Indivíduo 3 (Pai 2)</span>
+                                <span class="indiv-binary">10110</span>
+                                <span class="indiv-value">x = 22</span>
+                                <span class="indiv-fitness">Fitness: 484</span>
+                            </div>
+                            <div class="indiv-item highlight-border-best">
+                                <span class="indiv-name">Indivíduo 4 (Pai 1)</span>
+                                <span class="indiv-binary">11100</span>
+                                <span class="indiv-value">x = 28</span>
+                                <span class="indiv-fitness best-badge">Fitness: 784</span>
+                            </div>
+                        </div>
+                        <div class="step-summary-bar warning">
+                            <p><strong>Critério de Parada:</strong> O melhor indivíduo atual tem fitness 784. O objetivo é alcançar pelo menos 900. O algoritmo continua!</p>
+                        </div>
+                    </div>
+
+                    <!-- PASSO 2: Crossover -->
+                    <div id="step-content-2" class="step-content">
+                        <h4>Cruzamento (Crossover) dos Pais Mais Aptos</h4>
+                        <p class="step-explanation">Selecionamos os dois melhores (Pai 1 e Pai 2) e realizamos um corte no cromossomo após o 3º bit. Trocamos os segmentos para gerar os novos filhos.</p>
+                        
+                        <div class="crossover-visual">
+                            <div class="parent-box">
+                                <div class="p-row">
+                                    <span class="p-label">Pai 1 (x=28)</span>
+                                    <div class="dna-strand">
+                                        <span class="gene-active">1</span>
+                                        <span class="gene-active">1</span>
+                                        <span class="gene-active">1</span>
+                                        <span class="gene-split-line"></span>
+                                        <span class="gene-inactive">0</span>
+                                        <span class="gene-inactive">0</span>
+                                    </div>
+                                </div>
+                                <div class="p-row">
+                                    <span class="p-label">Pai 2 (x=22)</span>
+                                    <div class="dna-strand">
+                                        <span class="gene-active-2">1</span>
+                                        <span class="gene-active-2">0</span>
+                                        <span class="gene-active-2">1</span>
+                                        <span class="gene-split-line"></span>
+                                        <span class="gene-inactive-2">1</span>
+                                        <span class="gene-inactive-2">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="crossover-arrow">🔀 Recombinação no 3º bit 🔀</div>
+
+                            <div class="child-box">
+                                <div class="p-row">
+                                    <span class="p-label">Filho 1 (Bruto)</span>
+                                    <div class="dna-strand">
+                                        <span class="gene-active">1</span>
+                                        <span class="gene-active">1</span>
+                                        <span class="gene-active">1</span>
+                                        <span class="gene-split-line"></span>
+                                        <span class="gene-inactive-2">1</span>
+                                        <span class="gene-inactive-2">0</span>
+                                    </div>
+                                    <span class="binary-res">11110 (x = 30)</span>
+                                </div>
+                                <div class="p-row">
+                                    <span class="p-label">Filho 2 (Bruto)</span>
+                                    <div class="dna-strand">
+                                        <span class="gene-active-2">1</span>
+                                        <span class="gene-active-2">0</span>
+                                        <span class="gene-active-2">1</span>
+                                        <span class="gene-split-line"></span>
+                                        <span class="gene-inactive">0</span>
+                                        <span class="gene-inactive">0</span>
+                                    </div>
+                                    <span class="binary-res">10100 (x = 20)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PASSO 3: Mutação -->
+                    <div id="step-content-3" class="step-content">
+                        <h4>Mutação Genética</h4>
+                        <p class="step-explanation">Aleatoriamente, o algoritmo escolhe alterar o último gene (5º bit) dos filhos gerados. A mutação inverte o bit (de 0 para 1 ou 1 para 0), trazendo novas propriedades.</p>
+                        
+                        <div class="mutation-visual">
+                            <div class="mut-item">
+                                <span class="mut-label">Filho 1 antes</span>
+                                <span class="mut-bin-before">1111<span class="bit-danger">0</span></span>
+                                <span class="mut-arrow">⚡ Mutado 5º bit →</span>
+                                <span class="mut-bin-after">1111<span class="bit-success">1</span></span>
+                            </div>
+                            <div class="mut-item">
+                                <span class="mut-label">Filho 2 antes</span>
+                                <span class="mut-bin-before">1010<span class="bit-danger">0</span></span>
+                                <span class="mut-arrow">⚡ Mutado 5º bit →</span>
+                                <span class="mut-bin-after">1010<span class="bit-success">1</span></span>
+                            </div>
+                        </div>
+                        <p class="mutation-note">Note que a mutação alterou o valor do Filho 1 de 30 para 31, e do Filho 2 de 20 para 21.</p>
+                    </div>
+
+                    <!-- PASSO 4: Nova Geração / Sucesso -->
+                    <div id="step-content-4" class="step-content">
+                        <h4>Nova Geração & Critério de Parada Satisfeito!</h4>
+                        <p class="step-explanation">Os novos indivíduos passam a compor a população. Fazemos a avaliação da aptidão (fitness) deles.</p>
+                        
+                        <div class="final-list">
+                            <div class="final-item success-glow">
+                                <div class="final-main-info">
+                                    <span class="final-badge-success">Melhor Solução</span>
+                                    <span class="final-binary">11111</span>
+                                    <span class="final-value">x = 31</span>
+                                </div>
+                                <span class="final-fitness">Fitness: 961</span>
+                            </div>
+                            <div class="final-item">
+                                <div class="final-main-info">
+                                    <span class="final-badge-normal">Filho 2</span>
+                                    <span class="final-binary">10101</span>
+                                    <span class="final-value">x = 21</span>
+                                </div>
+                                <span class="final-fitness">Fitness: 441</span>
+                            </div>
+                        </div>
+                        
+                        <div class="step-summary-bar success">
+                            <p><strong>🎯 Objetivo Atingido!</strong> O fitness do melhor indivíduo (961) atingiu o critério de parada (y >= 900). A solução ótima encontrada foi <strong>x = 31</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container">
+            <p>Guia de Estudos de Algoritmos Genéticos - Criado para facilitar o seu aprendizado 🧬💻</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
